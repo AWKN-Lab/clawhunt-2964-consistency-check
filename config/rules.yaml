@@ -1,0 +1,146 @@
+# 业务数据一致性核对规则（S4-GO-030）
+# 每条规则一条只读 SELECT，返回违规行的 id。
+# enabled: false 的规则不执行（AC3）。
+# allowed_transitions 只用于 R08，由脚本拼进 SQL 的 IN 列表，执行的仍是 SELECT。
+
+rules:
+  - id: R01
+    name: 金额为非负整数（分）
+    group: 金额
+    enabled: true
+    sql: |
+      SELECT id FROM orders
+      WHERE typeof(amount_cents) <> 'integer' OR amount_cents < 0
+      UNION ALL
+      SELECT id FROM order_lines
+      WHERE typeof(amount_cents) <> 'integer' OR amount_cents < 0
+
+  - id: R02
+    name: 明细合计等于主表金额
+    group: 金额
+    enabled: true
+    sql: |
+      SELECT o.id FROM orders o
+      LEFT JOIN (
+        SELECT order_id, SUM(amount_cents) AS s
+        FROM order_lines GROUP BY order_id
+      ) l ON l.order_id = o.id
+      WHERE COALESCE(l.s, 0) <> o.amount_cents
+
+  - id: R03
+    name: 币种只允许约定值
+    group: 金额
+    enabled: true
+    sql: |
+      SELECT id FROM orders
+      WHERE currency NOT IN ('CNY', 'USD', 'HKD')
+
+  - id: R04
+    name: 报名人数冗余字段等于有效报名记录数
+    group: 计数
+    enabled: true
+    sql: |
+      SELECT e.id FROM events e
+      WHERE e.registered_count <> (
+        SELECT COUNT(*) FROM registrations r
+        WHERE r.event_id = e.id AND r.status = 'confirmed'
+      )
+
+  - id: R05
+    name: 候补人数等于候补状态记录数
+    group: 计数
+    enabled: true
+    sql: |
+      SELECT e.id FROM events e
+      WHERE e.waitlist_count <> (
+        SELECT COUNT(*) FROM registrations r
+        WHERE r.event_id = e.id AND r.status = 'waitlisted'
+      )
+
+  - id: R06
+    name: 剩余名额不为负
+    group: 计数
+    enabled: true
+    sql: |
+      SELECT id FROM events
+      WHERE (capacity - registered_count) < 0
+
+  - id: R07
+    name: 商机状态只出现在允许的状态集合内
+    group: 状态流转
+    enabled: true
+    sql: |
+      SELECT id FROM opportunities
+      WHERE status NOT IN ('new', 'contacted', 'negotiating', 'won', 'lost', 'closed')
+
+  - id: R08
+    name: 状态变更历史中的每次转换都在允许转换表中
+    group: 状态流转
+    enabled: true
+    allowed_transitions:
+      - new->contacted
+      - contacted->negotiating
+      - negotiating->won
+      - negotiating->lost
+      - won->closed
+      - lost->closed
+      - new->lost
+    sql: |
+      SELECT id FROM opp_transitions
+      WHERE (from_status || '->' || to_status) NOT IN ({allowed_transitions})
+
+  - id: R09
+    name: 已关闭商机不得有关闭时间之后的跟进记录
+    group: 状态流转
+    enabled: true
+    sql: |
+      SELECT f.id FROM followups f
+      JOIN opportunities o ON o.id = f.opportunity_id
+      WHERE o.status = 'closed'
+        AND o.closed_at IS NOT NULL
+        AND f.created_at > o.closed_at
+
+  - id: R10
+    name: 报名记录指向的活动与会员均存在且未删除
+    group: 引用完整
+    enabled: true
+    sql: |
+      SELECT r.id FROM registrations r
+      LEFT JOIN events e ON e.id = r.event_id
+      LEFT JOIN members m ON m.id = r.member_id
+      WHERE e.id IS NULL OR m.id IS NULL
+        OR e.deleted_at IS NOT NULL OR m.deleted_at IS NOT NULL
+
+  - id: R11
+    name: 商机关联的企业存在
+    group: 引用完整
+    enabled: true
+    sql: |
+      SELECT o.id FROM opportunities o
+      LEFT JOIN companies c ON c.id = o.company_id
+      WHERE c.id IS NULL
+
+  - id: R12
+    name: 已删除企业的联系人不得作为活跃对接人
+    group: 软删除
+    enabled: true
+    sql: |
+      SELECT ct.id FROM contacts ct
+      JOIN companies c ON c.id = ct.company_id
+      WHERE c.deleted_at IS NOT NULL AND ct.is_active_contact = 1
+
+  - id: R13
+    name: created_at 不晚于 updated_at
+    group: 时间
+    enabled: true
+    sql: |
+      SELECT id FROM orders
+      WHERE created_at > updated_at
+
+  - id: R14
+    name: 活动结束时间晚于开始时间
+    group: 时间
+    enabled: true
+    sql: |
+      SELECT id FROM events
+      WHERE end_time <= start_time

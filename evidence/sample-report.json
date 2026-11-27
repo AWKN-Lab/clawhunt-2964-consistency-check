@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-11-27T12:26:55Z",
+  "rule_count": 14,
+  "enabled_rule_count": 14,
+  "total_violations": 20,
+  "rules": [
+    {
+      "rule_id": "R01",
+      "name": "金额为非负整数（分）",
+      "group": "金额",
+      "enabled": true,
+      "violation_count": 4,
+      "violation_ids": [
+        "ORD-002",
+        "ORD-003",
+        "OL-003",
+        "OL-004"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R02",
+      "name": "明细合计等于主表金额",
+      "group": "金额",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "ORD-004"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R03",
+      "name": "币种只允许约定值",
+      "group": "金额",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "ORD-005"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R04",
+      "name": "报名人数冗余字段等于有效报名记录数",
+      "group": "计数",
+      "enabled": true,
+      "violation_count": 2,
+      "violation_ids": [
+        "E-001",
+        "E-002"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R05",
+      "name": "候补人数等于候补状态记录数",
+      "group": "计数",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "E-005"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R06",
+      "name": "剩余名额不为负",
+      "group": "计数",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "E-003"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R07",
+      "name": "商机状态只出现在允许的状态集合内",
+      "group": "状态流转",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "O-002"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R08",
+      "name": "状态变更历史中的每次转换都在允许转换表中",
+      "group": "状态流转",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "T-003"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R09",
+      "name": "已关闭商机不得有关闭时间之后的跟进记录",
+      "group": "状态流转",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "F-002"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R10",
+      "name": "报名记录指向的活动与会员均存在且未删除",
+      "group": "引用完整",
+      "enabled": true,
+      "violation_count": 3,
+      "violation_ids": [
+        "RG-004",
+        "RG-005",
+        "RG-006"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R11",
+      "name": "商机关联的企业存在",
+      "group": "引用完整",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "O-004"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R12",
+      "name": "已删除企业的联系人不得作为活跃对接人",
+      "group": "软删除",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "CT-002"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R13",
+      "name": "created_at 不晚于 updated_at",
+      "group": "时间",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "ORD-006"
+      ],
+      "skipped": false
+    },
+    {
+      "rule_id": "R14",
+      "name": "活动结束时间晚于开始时间",
+      "group": "时间",
+      "enabled": true,
+      "violation_count": 1,
+      "violation_ids": [
+        "E-004"
+      ],
+      "skipped": false
+    }
+  ]
+}
