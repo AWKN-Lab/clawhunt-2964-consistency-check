@@ -2,10 +2,12 @@
 Python 3.12.3
 === 2/3 测试 ===
 .........................                                                [100%]
-25 passed in 14.55s
+25 passed in 19.33s
 === 3/3 清单与自测 ===
 .github/workflows/ci.yml: OK
 .gitignore: OK
+.pytest_cache/.gitignore: OK
+.pytest_cache/README.md: OK
 ACCEPTANCE-EVIDENCE.md: OK
 README.md: OK
 config/rules.yaml: OK
@@ -27,14 +29,14 @@ CHECK DONE: rules=14 enabled=14 total_violations=20
 REPORT: reports/report.json
 REPORT: reports/report.md
 MUTATION A: original rules.yaml sha256=7fa93e5eb7dcba78b7bc3605538bfc0a3d5aca6f2a2b3cae08aa8a9375ff1e96
-25 passed in 17.61s
+25 passed in 16.52s
 MUTATION B: returncode=1
   =========================== short test summary info ============================
   FAILED tests/test_rules.py::test_each_rule_detects_its_violation[R02] - Asser...
   FAILED tests/test_rules.py::test_all_violations_db_every_rule_fires - Asserti...
   FAILED tests/test_rules.py::test_expected_violation_ids - AssertionError: ass...
-  3 failed, 22 passed in 16.79s
+  3 failed, 22 passed in 17.60s
 MUTATION C: restored rules.yaml sha256=7fa93e5eb7dcba78b7bc3605538bfc0a3d5aca6f2a2b3cae08aa8a9375ff1e96 (match=True)
-25 passed in 18.62s
+25 passed in 15.39s
 MUTATION CHECK: PASS
 SELFTEST: PASS

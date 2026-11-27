@@ -21,6 +21,7 @@ echo "=== 2/3 测试 ==="
 
 echo "=== 3/3 清单与自测 ==="
 sha256sum -c MANIFEST
+mkdir -p reports
 .venv/bin/python -c "import sys; sys.path.insert(0, 'tests'); from fixture_db import build_db; build_db(__import__('pathlib').Path('reports/sample.db'), 'all')"
 .venv/bin/python scripts/check_consistency.py --db reports/sample.db \
   --rules config/rules.yaml --report-dir reports
